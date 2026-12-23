@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Gabriel Berezovsky — mechanical engineering, robotics and computational modelling."><title>Cooling a PCB in direct sunlight — Gabriel Berezovsky</title><script src="../theme.js"></script><link rel="stylesheet" href="../styles.css"></head><body><div class="site"><header class="header"><a class="brand" href="../index.html" aria-label="Home">Gabriel Berezovsky</a><nav class="nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="../work.html" aria-current="page">Work</a><a href="../cv.html">CV</a></nav></header><main><article class="detail thermal-case pcb-case">
+    <a href="../work.html" class="text-link back">← All work</a>
+    <h1>Cooling a PCB in direct sunlight</h1>
+    <div class="case-narrative">
+    <p class="case-credit">Final course project with <a class="text-link collaborator" href="https://www.linkedin.com/in/daniel-roth-8a4a13288/">Daniel Roth</a> · Technion, 2026</p>
+    <section class="case-section"><h2>The problem</h2>
+      <p>Electronic components generate heat as they operate, and each has its own maximum operating temperature. Our task was to design the cooling system for a communications PCB dissipating 30.4 W, keeping every component within its thermal limits.</p>
+      <p>We considered two configurations: one using forced airflow and heat sinks, and one inside a sealed aluminium enclosure exposed to direct sunlight at an ambient temperature of 40°C.</p>
+      <figure class="pcb-figure">
+        <figcaption><strong>Two ways to remove the heat</strong><span>Top views of our two configurations, using the same component positions as our CAD model. Cooling hardware is shown schematically.</span></figcaption>
+        <div class="pcb-two-configs">
+          <div class="pcb-config">
+            <div class="pcb-config-title">A · Forced airflow</div>
+            <div class="pcb-map-inlet">Air inlet ↓</div>
+            <div class="pcb-map-wrap pcb-map-air"><div class="pcb-top-view" role="img" aria-label="Four U5 ADCs along the top, central U3 converter, four U4 regulators, two U1 FPGAs and two U2 microcontrollers at the bottom. Air flows from the U5 end toward U2, over the heat sink attached to U3."><span class="pcb-top-chip u5" style="--x:12.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:37.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:62.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:87.5%;--y:12%">U5</span><span class="pcb-top-chip u3" style="--x:50%;--y:42%">U3</span><span class="pcb-top-chip u4" style="--x:12.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:37.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:62.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:87.5%;--y:66.4%">U4</span><span class="pcb-top-chip u1" style="--x:25%;--y:81.5%">U1</span><span class="pcb-top-chip u1" style="--x:75%;--y:81.5%">U1</span><span class="pcb-top-chip u2" style="--x:25%;--y:92.7%">U2</span><span class="pcb-top-chip u2" style="--x:75%;--y:92.7%">U2</span><span class="pcb-map-fins"></span></div></div>
+            <div class="pcb-map-outlet">↓ Air outlet</div>
+            <div class="pcb-map-key"><i class="pcb-key-fins"></i> U3 heat sink</div>
+            <p>Air moves over a heat sink and carries heat out of the enclosure.</p>
+          </div>
+          <div class="pcb-config">
+            <div class="pcb-config-title">B · Sealed enclosure</div>
+            <div class="pcb-map-inlet sun">Direct sunlight ↓</div>
+            <div class="pcb-map-wrap pcb-map-sealed"><div class="pcb-top-view" role="img" aria-label="Four U5 ADCs along the top, central U3 converter, four U4 regulators, two U1 FPGAs and two U2 microcontrollers at the bottom. A heat spreader crosses U3 and conducts heat to the enclosure."><span class="pcb-top-chip u5" style="--x:12.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:37.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:62.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:87.5%;--y:12%">U5</span><span class="pcb-top-chip u3" style="--x:50%;--y:42%">U3</span><span class="pcb-top-chip u4" style="--x:12.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:37.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:62.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:87.5%;--y:66.4%">U4</span><span class="pcb-top-chip u1" style="--x:25%;--y:81.5%">U1</span><span class="pcb-top-chip u1" style="--x:75%;--y:81.5%">U1</span><span class="pcb-top-chip u2" style="--x:25%;--y:92.7%">U2</span><span class="pcb-top-chip u2" style="--x:75%;--y:92.7%">U2</span><span class="pcb-map-spreader"></span></div></div>
+            <div class="pcb-map-outlet neutral">Aluminium enclosure</div>
+            <div class="pcb-map-key"><i class="pcb-key-spreader"></i> U3 heat spreader</div>
+            <p>Heat travels through solid material to the enclosure, then dissipates to the surroundings.</p>
+          </div>
+        </div>
+      </figure>
+    </section>
+    <section class="case-section"><h2>Designing the cooling system</h2>
+      <p>We started by mapping the components and their power dissipation, calculating allowable case temperatures from datasheet limits and thermal resistances.</p>
+      <figure class="pcb-figure">
+        <figcaption><strong>Where the 30.4 W comes from</strong><span>Combined heat dissipation by component family, using the power inputs in our model.</span></figcaption>
+        <div class="pcb-source-layout">
+          <div class="pcb-board-illustration">
+            <span class="pcb-board-dimension-x">111.15 mm</span>
+            <div class="pcb-top-view" role="img" aria-label="Four U5 ADCs along the top, central U3 converter, four U4 regulators, two U1 FPGAs and two U2 microcontrollers at the bottom."><span class="pcb-top-chip u5" style="--x:12.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:37.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:62.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:87.5%;--y:12%">U5</span><span class="pcb-top-chip u3" style="--x:50%;--y:42%">U3 <small>16 W</small></span><span class="pcb-top-chip u4" style="--x:12.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:37.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:62.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:87.5%;--y:66.4%">U4</span><span class="pcb-top-chip u1" style="--x:25%;--y:81.5%">U1</span><span class="pcb-top-chip u1" style="--x:75%;--y:81.5%">U1</span><span class="pcb-top-chip u2" style="--x:25%;--y:92.7%">U2</span><span class="pcb-top-chip u2" style="--x:75%;--y:92.7%">U2</span></div>
+            <span class="pcb-board-dimension-y">167.55 mm</span>
+          </div>
+          <div class="pcb-power-bars"><div class="pcb-power-row u3"><span><i class="pcb-power-key" aria-hidden="true"></i>Main converter · U3</span><span class="pcb-power-track"><span style="width:100.00%"></span></span><strong>16 W</strong></div><div class="pcb-power-row u1"><span><i class="pcb-power-key" aria-hidden="true"></i>FPGAs · U1</span><span class="pcb-power-track"><span style="width:37.50%"></span></span><strong>6 W</strong></div><div class="pcb-power-row u2"><span><i class="pcb-power-key" aria-hidden="true"></i>Microcontrollers · U2</span><span class="pcb-power-track"><span style="width:17.50%"></span></span><strong>2.8 W</strong></div><div class="pcb-power-row u4"><span><i class="pcb-power-key" aria-hidden="true"></i>Regulators · U4</span><span class="pcb-power-track"><span style="width:16.25%"></span></span><strong>2.6 W</strong></div><div class="pcb-power-row u5"><span><i class="pcb-power-key" aria-hidden="true"></i>ADCs · U5</span><span class="pcb-power-track"><span style="width:12.50%"></span></span><strong>2 W</strong></div><div class="pcb-power-row board-loss"><span><i class="pcb-power-key" aria-hidden="true"></i>PCB losses</span><span class="pcb-power-track"><span style="width:6.25%"></span></span><strong>1 W</strong></div></div>
+        </div>
+        <p class="summary-note">Redrawn top view based on our original SolidWorks layout. Component labels match the heat loads listed beside the board; electrical traces are not shown.</p>
+      </figure>
+      <p>We modelled the board as an anisotropic material to account for heat spreading more readily along its copper layers than through its thickness.</p>
+      <figure class="pcb-figure pcb-layer-figure">
+        <div class="pcb-layer-stack" role="img" aria-label="Conceptual cross-section of alternating copper and insulating layers. Heat spreads easily along the board and less easily across its thickness.">
+          <div class="pcb-layer-arrow">← Along the board →</div><div class="pcb-layer-material"></div><div class="pcb-layer-through">↓ Through</div>
+        </div>
+        <div class="pcb-layer-values"><div><span>Along the board</span><strong>33 <small>W/m·K</small></strong></div><div><span>Through the board</span><strong>0.338 <small>W/m·K</small></strong></div></div>
+        <figcaption><span>Estimated effective thermal conductivity of the PCB. Layers shown schematically, not the exact stack-up.</span></figcaption>
+      </figure>
+      <p>For the air-cooled configuration, we calculated the heat-transfer requirements and evaluated airflow and pressure drop.</p>
+      <figure class="pcb-figure pcb-air-spec">
+        <figcaption><strong>Air-cooled design requirement</strong><span>At the 45°C inlet condition</span></figcaption>
+        <div class="pcb-air-numbers"><div><strong>25 <small>CFM</small></strong><span>Minimum airflow</span></div><span class="pcb-air-arrow" aria-hidden="true">→</span><div><strong>51 <small>Pa</small></strong><span>Pressure drop at that airflow</span></div></div>
+      </figure>
+      <p>For the sealed configuration, we built a thermal resistance model and used Python to vary the enclosure dimensions, wall thickness, spreader geometry and contact area. We then modelled the assembly in SolidWorks and simulated conduction, natural convection and solar radiation in ANSYS Icepak.</p>
+    </section>
+    <section class="case-section"><h2>Finding the thermal bottleneck</h2>
+      <p>Although the main power converter dissipated 16 W, it was not the hottest component in our baseline simulation. The two U2 microcontrollers, each dissipating only 1.4 W, reached approximately 100°C because their path for transferring heat to the enclosure was less effective.</p>
+      <p>Rather than changing the entire enclosure, we added a second aluminium heat spreader directly above the U2 region, giving those components another path to conduct heat to the enclosure.</p>
+      <figure class="pcb-figure pcb-iteration" data-pcb-iteration>
+        <figcaption><strong>One change made the difference</strong><span>Switch between the two designs below. The diagram shows the new heat-transfer path, while the temperatures come from our simulations.</span></figcaption>
+        <fieldset class="pcb-toggle"><legend class="visually-hidden">Select the cooling design</legend><label><input type="radio" name="pcb-design" value="original" checked>Original</label><label><input type="radio" name="pcb-design" value="revised">Second spreader</label></fieldset>
+        <div class="pcb-iter-diagram pcb-full-iteration" role="img" aria-label="Top view of all thirteen components and original heat spreader across U3.">
+          <div class="pcb-map-wrap pcb-map-iteration"><div class="pcb-top-view" role="img" aria-label="Four U5 ADCs along the top, central U3 converter, four U4 regulators, two U1 FPGAs and two U2 microcontrollers at the bottom. A heat spreader crosses U3 and conducts heat to the enclosure."><span class="pcb-top-chip u5" style="--x:12.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:37.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:62.5%;--y:12%">U5</span><span class="pcb-top-chip u5" style="--x:87.5%;--y:12%">U5</span><span class="pcb-top-chip u3" style="--x:50%;--y:42%">U3</span><span class="pcb-top-chip u4" style="--x:12.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:37.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:62.5%;--y:66.4%">U4</span><span class="pcb-top-chip u4" style="--x:87.5%;--y:66.4%">U4</span><span class="pcb-top-chip u1" style="--x:25%;--y:81.5%">U1</span><span class="pcb-top-chip u1" style="--x:75%;--y:81.5%">U1</span><span class="pcb-top-chip u2" style="--x:25%;--y:92.7%">U2</span><span class="pcb-top-chip u2" style="--x:75%;--y:92.7%">U2</span><span class="pcb-map-spreader"></span><span class="pcb-map-spreader pcb-map-second"></span></div></div>
+          <div class="pcb-map-iteration-key"><div class="pcb-map-key"><i class="pcb-key-spreader"></i> Main spreader</div><div class="pcb-map-key pcb-extra-key"><i class="pcb-key-second"></i> Additional U2 spreader</div><p class="summary-note" data-path-note>The original design removes heat directly from the U3 region.</p></div>
+        </div>
+        <div class="pcb-iter-readings" aria-live="polite"><div><span>Main converter · U3</span><strong data-u3>73.38°C</strong></div><div><span>Microcontrollers · U2</span><strong data-u2>100.13°C</strong><span data-status>19.07°C above limit</span></div></div>
+        <p class="summary-note">Top-view schematic of the enclosure and heat-spreader placement. Both U2 devices are shown; reported temperature is the maximum for that component family.</p>
+      </figure>
+      <script src="../assets/pcb-iteration.js" defer></script>
+      <figure class="pcb-figure pcb-source-contours">
+        <figcaption><strong>Our original simulation results</strong><span>In the first design, U2 is hottest near the bottom of the board. With the second spreader installed, the hottest components are the larger U1 FPGAs. Both images are from our original ANSYS Icepak simulations.</span></figcaption>
+        <div class="pcb-two-configs"><div><img src="../assets/pcb-original-baseline.png" alt="Baseline Icepak temperature contour with hot U2 microcontrollers near the bottom and maximum temperature of 100.127 degrees Celsius" loading="lazy"><p>Original design</p></div><div><img src="../assets/pcb-original-improved.png" alt="Revised Icepak temperature contour with the second heat spreader and maximum board component temperature of 88.921 degrees Celsius" loading="lazy"><p>Second spreader</p></div></div>
+        <p class="summary-note">The original plots have different colour scales and viewing angles. Compare the numerical values below rather than the colours alone.</p>
+      </figure>
+      <figure class="thermal-chart pcb-comparison">
+        <figcaption><strong>Maximum U2 case temperature</strong><span>Steady-state ANSYS Icepak simulation · sealed enclosure</span></figcaption>
+        <div class="pcb-bars">
+          <div class="pcb-bar-row"><span>Original design</span><div class="pcb-track"><span class="pcb-fill hot" style="width:83.4417%"></span><span class="pcb-limit" style="left:67.5500%"></span></div><strong>100.13°C</strong></div>
+          <div class="pcb-bar-row"><span>Second spreader</span><div class="pcb-track"><span class="pcb-fill cool" style="width:52.4333%"></span><span class="pcb-limit" style="left:67.5500%"></span></div><strong>62.92°C</strong></div>
+        </div>
+        <p class="summary-note pcb-scale">0–120°C scale · vertical marker: 81.06°C allowable case temperature</p>
+      </figure>
+      <p>By adding the spreader, we reduced the simulated U2 temperature by 37.21°C and gained an 18.14°C margin below its allowable case temperature.</p>
+      <figure class="pcb-figure">
+        <figcaption><strong>Thermal margin across the board</strong><span>Allowable case temperature minus maximum simulated temperature. Values to the left of zero exceed the limit.</span></figcaption>
+        <div class="pcb-margin-legend"><span><i></i> Original</span><span><i></i> Second spreader</span></div>
+        <div class="pcb-margin-chart">
+          <div class="pcb-margin-row pcb-margin-axis"><span></span><div><span style="left:0%">−25</span><span style="left:26.3158%">0</span><span style="left:52.6316%">+25</span><span style="left:78.9474%">+50</span><span style="left:100%">+70°C</span></div><span>After</span></div>
+          <div class="pcb-margin-row"><span>U1 · FPGA</span><div class="pcb-margin-track" role="img" aria-label="Before: +25.06 degrees Celsius of margin; after: +26.33 degrees Celsius of margin"><span class="pcb-margin-zero"></span><span class="pcb-margin-before" style="left:52.6947%"></span><span class="pcb-margin-after" style="left:54.0316%"></span></div><span class="pcb-margin-value">+26.3°C</span></div><div class="pcb-margin-row"><span>U2 · Microcontroller</span><div class="pcb-margin-track" role="img" aria-label="Before: -19.07 degrees Celsius of margin; after: +18.14 degrees Celsius of margin"><span class="pcb-margin-zero"></span><span class="pcb-margin-before" style="left:6.2421%"></span><span class="pcb-margin-after" style="left:45.4105%"></span></div><span class="pcb-margin-value">+18.1°C</span></div><div class="pcb-margin-row"><span>U3 · Main converter</span><div class="pcb-margin-track" role="img" aria-label="Before: +11.62 degrees Celsius of margin; after: +11.89 degrees Celsius of margin"><span class="pcb-margin-zero"></span><span class="pcb-margin-before" style="left:38.5474%"></span><span class="pcb-margin-after" style="left:38.8316%"></span></div><span class="pcb-margin-value">+11.9°C</span></div><div class="pcb-margin-row"><span>U4 · Regulators</span><div class="pcb-margin-track" role="img" aria-label="Before: +51.44 degrees Celsius of margin; after: +51.91 degrees Celsius of margin"><span class="pcb-margin-zero"></span><span class="pcb-margin-before" style="left:80.4632%"></span><span class="pcb-margin-after" style="left:80.9579%"></span></div><span class="pcb-margin-value">+51.9°C</span></div><div class="pcb-margin-row"><span>U5 · ADC</span><div class="pcb-margin-track" role="img" aria-label="Before: +41.93 degrees Celsius of margin; after: +42.06 degrees Celsius of margin"><span class="pcb-margin-zero"></span><span class="pcb-margin-before" style="left:70.4526%"></span><span class="pcb-margin-after" style="left:70.5895%"></span></div><span class="pcb-margin-value">+42.1°C</span></div>
+        </div>
+        <details class="pcb-exact"><summary>Exact component temperatures (°C)</summary><table class="pcb-results"><thead><tr><th scope="col">Component</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Limit</th></tr></thead><tbody><tr><th scope="row">U1 · FPGA</th><td class="">90.19</td><td>88.92</td><td>115.25</td></tr><tr><th scope="row">U2 · Microcontroller</th><td class="over-limit">100.13</td><td>62.92</td><td>81.06</td></tr><tr><th scope="row">U3 · Main converter</th><td class="">73.38</td><td>73.11</td><td>85.00</td></tr><tr><th scope="row">U4 · Regulators</th><td class="">71.77</td><td>71.30</td><td>123.21</td></tr><tr><th scope="row">U5 · ADC</th><td class="">62.92</td><td>62.79</td><td>104.85</td></tr></tbody></table></details>
+      </figure>
+    </section>
+    <section class="case-section"><h2>What we learned</h2>
+      <p>Every modelled component was within its allowable case temperature in the revised sealed-enclosure simulation. The project taught us why the hottest component is not necessarily the one dissipating the most power, and how improving a local thermal path can be more effective than changing the entire assembly.</p>
+      <p>These results are based on steady-state models and simplified component and PCB properties; we did not validate the design against a physical prototype.</p>
+    </section>
+    <section class="case-section case-resources"><h2>Report and source files</h2>
+      <p><a class="text-link" href="https://github.com/gabebere/pcb-thermal-design/blob/main/Report.pdf">Final report (PDF) ↗</a></p>
+      <p><a class="text-link" href="https://github.com/gabebere/pcb-thermal-design/tree/main/Solidworks">SolidWorks and STEP files ↗</a></p>
+      <p><a class="text-link" href="https://github.com/gabebere/pcb-thermal-design">All source code, simulation files and documentation ↗</a></p>
+    </section>
+    </div></article></main><footer class="footer"><span>Gabriel Berezovsky</span><div class="footer-right"><a class="text-link" href="https://github.com/gabebere">GitHub ↗</a><button class="theme" type="button" data-theme-button>Appearance: system</button></div></footer></div></body></html>

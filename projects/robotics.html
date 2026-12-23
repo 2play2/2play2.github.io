@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Gabriel Berezovsky — mechanical engineering, robotics and computational modelling."><title>Reliable robotic manipulation — Gabriel Berezovsky</title><script src="../theme.js"></script><link rel="stylesheet" href="../styles.css"></head><body><div class="site"><header class="header"><a class="brand" href="../index.html" aria-label="Home">Gabriel Berezovsky</a><nav class="nav" aria-label="Main navigation"><a href="../index.html">Home</a><a href="../work.html" aria-current="page">Work</a><a href="../cv.html">CV</a></nav></header><main><article class="detail thermal-case robotics-case">
+    <a href="../work.html" class="text-link back">← All work</a>
+    <h1>Reliable robotic manipulation</h1>
+    <div class="case-narrative">
+    <p class="case-credit">Independent project · Version 1.0</p>
+    <section class="case-section"><h2>The problem</h2>
+      <p>I wanted to build a robot that could do more than follow a prescribed sequence of movements. What if the objects were rearranged, one was hidden underneath another, or the robot encountered unexpected resistance?</p>
+      <p>I built a simulation of a six-axis UR5e arm with a Robotiq two-finger gripper in MuJoCo. I started with colour sorting, then added a separate insertion experiment to see how the robot could respond when something did not fit.</p>
+      <figure class="ur-figure"><div class="ur-image-pair"><div><img src="../assets/ur5e-circular_16_initial_oblique.png" alt="Before sorting of the UR5e sorting scenario" loading="lazy"><span>Before sorting</span></div><div><img src="../assets/ur5e-circular_16_final_oblique.png" alt="After sorting of the UR5e sorting scenario" loading="lazy"><span>After sorting</span></div></div><figcaption>Sixteen blocks, initially arranged in eight mixed-colour pairs, sorted into four stacks. These are simulation renders from the documented scenario.</figcaption></figure>
+    </section>
+    <section class="case-section"><h2>Giving the robot eyes</h2>
+      <p>An overhead RGB-D camera provides a colour image and a depth measurement at each pixel. I used colour segmentation to identify the visible blocks and depth to estimate where they were in three-dimensional space.</p>
+      <figure class="ur-figure"><div class="ur-flow">
+        <div><div class="ur-camera-demo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><strong>RGB-D image</strong><small>Colour and depth</small></div><span aria-hidden="true">→</span>
+        <div><div class="ur-camera-demo ur-mask-demo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><strong>Segmentation</strong><small>Visible objects</small></div><span aria-hidden="true">→</span>
+        <div><div class="ur-coordinates" aria-hidden="true"><span>x</span><span>y</span><span>z</span><b></b></div><strong>3D positions</strong><small>Grasp targets</small></div>
+      </div><figcaption>Illustration of the perception pipeline. The simulated camera is calibrated; the controller does not read the actual positions of the blocks from the simulator.</figcaption></figure>
+      <p>The camera cannot see a lower block until the one above it is removed. Rather than planning all sixteen grasps at once, the robot takes a new observation as the scene changes.</p>
+    </section>
+    <section class="case-section"><h2>From a target to a movement</h2>
+      <p>Knowing where an object is does not tell the robot how to move its six joints. I implemented forward kinematics and the geometric Jacobian to relate the motion of each joint to the motion of the gripper.</p>
+      <figure class="ur-figure ur-control"><div class="ur-control-path"><span>Desired pose</span><i>→</i><span>Pose error</span><i>→</i><span>Jacobian &amp;<br>damped inverse</span><i>→</i><span>Joint targets</span></div><div class="ur-feedback">← Measured joint positions and orientation feedback</div><figcaption>The feedback loop updates joint position targets at 100 Hz. MuJoCo's imported actuator models execute those targets and simulate physical contact.</figcaption></figure>
+      <p>At each update, I calculate how far the gripper is from its desired position and orientation, then use damped least squares to translate the desired motion into joint velocities. This lets the controller correct errors continuously while limiting speed and avoiding large joint commands near singular configurations.</p>
+      <p>I checked the Jacobian at 103 configurations against both finite differences and MuJoCo's own implementation.</p>
+    </section>
+    <section class="case-section"><h2>Making it sort</h2>
+      <p>The robot chooses a visible block, approaches it, closes the gripper and checks the contact forces and finger opening. It then lifts the block above the table, moves through prescribed waypoints and places it on the corresponding stack. After releasing it, the camera checks whether the placement succeeded.</p>
+      <figure class="ur-figure ur-replay" data-ur-replay>
+        <figcaption><strong>How the sixteen-block run unfolded</strong><span>Use the slider below to see which block was placed at each step. The numbers on the outer circles show how many blocks are in each destination stack.</span></figcaption>
+        <div class="ur-stage" data-ur-stage role="group" aria-label="Circular table and block locations"><div class="ur-base">Robot<br>base</div></div>
+        <div class="ur-replay-controls"><button type="button" data-prev aria-label="Previous placement">←</button><input type="range" min="0" max="16" step="1" value="0" aria-label="Recorded placement"><button type="button" data-next aria-label="Next placement">→</button></div>
+        <div class="ur-replay-status"><span data-ur-step>0 / 16 placements</span><span data-ur-time>Start</span></div>
+        <p data-ur-caption aria-live="polite">Eight mixed-colour pairs</p>
+        <p class="summary-note">Replay of the recorded placement sequence and initial coordinates, not a frame-by-frame robot trajectory. Time is simulated time.</p>
+        <noscript><p>The interactive replay requires JavaScript. The before-and-after renders above show the same scenario.</p></noscript>
+      </figure>
+      <script src="../assets/ur5e-replay.js" defer></script>
+    </section>
+    <section class="case-section"><h2>How well did it work?</h2>
+      <p>I tested eight loose blocks and sixteen blocks initially stacked in pairs. Both recorded runs completed all placements within the specified horizontal (10 mm) and vertical (5 mm) tolerances, with no recorded unexpected contacts or joint-limit violations.</p>
+      <figure class="ur-figure"><figcaption><strong>Maximum horizontal placement error</strong><span>Final block positions · acceptance limit of 10 mm</span></figcaption>
+        <div class="ur-bars"><div><span>8 blocks</span><div class="ur-bar-track"><i style="width:12.23%"></i></div><b>1.223 mm</b></div><div><span>16 blocks</span><div class="ur-bar-track"><i style="width:76.56%"></i></div><b>7.656 mm</b></div></div>
+        <div class="ur-axis"><span>0</span><span>10 mm limit</span></div>
+      </figure>
+      <figure class="ur-figure"><div class="ur-closeups"><div><img src="../assets/ur5e-circular_16_red_closeup.png" alt="Completed red stack" loading="lazy"><span>Red</span></div><div><img src="../assets/ur5e-circular_16_green_closeup.png" alt="Completed green stack" loading="lazy"><span>Green</span></div><div><img src="../assets/ur5e-circular_16_yellow_closeup.png" alt="Completed yellow stack" loading="lazy"><span>Yellow</span></div><div><img src="../assets/ur5e-circular_16_blue_closeup.png" alt="Completed blue stack" loading="lazy"><span>Blue</span></div></div><figcaption>The four completed stacks in the sixteen-block scenario. Small placement errors become more noticeable as the stacks grow.</figcaption></figure>
+      <p>These are two deterministic simulation cases, not a statistical success rate. The robot uses known block dimensions and a structured table layout; its waypoint strategy is not a general-purpose collision planner.</p>
+    </section>
+    <section class="case-section"><h2>When things don't fit</h2>
+      <p>I also wanted to explore contact-aware assembly: inserting a rectangular piece (a peg) into a tightly fitting socket. For this first experiment, I mounted the peg rigidly to the robot and left the gripper open. The 12 × 16 mm peg fits into a 13 × 17 mm opening, leaving just 0.5 mm of clearance on each side.</p>
+      <figure class="ur-figure ur-insertion-intro">
+        <img src="../assets/ur5e-insertion-approach.png" loading="lazy" alt="The orange rectangular peg approaching a blue rectangular socket underneath the open Robotiq gripper">
+        <figcaption><strong>The test fixture</strong><span>Here you can see the orange peg approaching the blue socket. The gripper remains open; the peg is rigidly mounted to isolate the insertion problem.</span><span class="ur-render-note">Actual MuJoCo geometry from a fresh V1.0 simulation run.</span></figcaption>
+      </figure>
+      <p>I tested three configurations: the socket aligned with the peg, shifted by 3 mm, and obstructed at the opening. The robot receives the same commanded position in all three cases.</p>
+      <figure class="ur-figure"><figcaption><strong>The three insertion scenarios</strong><span>Above each plan view is the corresponding simulated outcome. The drawings show the nominal projected footprint of the peg and opening, at a common scale.</span></figcaption>
+        <div class="ur-insertion-key"><span><i class="ur-key-peg"></i>Peg</span><span><i class="ur-key-socket"></i>Socket</span><span><i class="ur-key-obstruction"></i>Obstruction</span></div>
+        <div class="ur-insertion-grid"><div class="ur-insertion-scenario">
+      <h3>Aligned</h3>
+      <img src="../assets/ur5e-insertion-aligned.png" alt="MuJoCo render at the intervention or completion of the aligned test" loading="lazy">
+      <svg class="ur-insertion-diagram" viewBox="0 0 226 170" role="img" aria-label="Plan view of aligned insertion setup">
+    <rect x="46" y="40" width="134" height="102" rx="0" fill="#507b99" opacity=".26"/>
+    <rect x="74" y="40" width="78" height="102" fill="var(--bg)" stroke="#507b99" stroke-width="1.5"/>
+    <rect x="77" y="43" width="72" height="96" fill="#da8b36" fill-opacity=".36" stroke="#da8b36" stroke-width="1.6" stroke-dasharray="4 2"/>
+    <path d="M113 83v16M105 91h16" stroke="#da8b36" stroke-width="1"/>
+    <path d="M74 25V33M152 25V33M74 29H152M160 40H168M160 142H168M164 40V142" class="ur-dimension"/>
+    <text x="113" y="22" text-anchor="middle">13 mm</text><text x="176" y="91" text-anchor="middle" transform="rotate(90 176 91)">17 mm</text>
+    <text x="113" y="157" text-anchor="middle">Peg: 12 × 16 mm</text>
+    </svg>
+      <span>Target depth reached</span>
+    </div><div class="ur-insertion-scenario">
+      <h3>3 mm offset</h3>
+      <img src="../assets/ur5e-insertion-offset.png" alt="MuJoCo render at the intervention or completion of the offset test" loading="lazy">
+      <svg class="ur-insertion-diagram" viewBox="0 0 226 170" role="img" aria-label="Plan view of offset insertion setup">
+    <rect x="46" y="40" width="134" height="102" rx="0" fill="#507b99" opacity=".26"/>
+    <rect x="92" y="40" width="78" height="102" fill="var(--bg)" stroke="#507b99" stroke-width="1.5"/>
+    <rect x="77" y="43" width="72" height="96" fill="#da8b36" fill-opacity=".36" stroke="#da8b36" stroke-width="1.6" stroke-dasharray="4 2"/>
+    <path d="M113 83v16M105 91h16" stroke="#da8b36" stroke-width="1"/>
+    <path d="M113 29V38M131 29V38M113 33H131" class="ur-dimension"/><text x="122" y="24" text-anchor="middle">3 mm</text><text x="113" y="157" text-anchor="middle">Socket displaced</text>
+    </svg>
+      <span>Contact triggered stop</span>
+    </div><div class="ur-insertion-scenario">
+      <h3>Blocked opening</h3>
+      <img src="../assets/ur5e-insertion-blocked.png" alt="MuJoCo render at the intervention or completion of the blocked test" loading="lazy">
+      <svg class="ur-insertion-diagram" viewBox="0 0 226 170" role="img" aria-label="Plan view of blocked insertion setup">
+    <rect x="46" y="40" width="134" height="102" rx="0" fill="#507b99" opacity=".26"/>
+    <rect x="74" y="40" width="78" height="102" fill="#b95550" stroke="#507b99" stroke-width="1.5"/>
+    <rect x="77" y="43" width="72" height="96" fill="#da8b36" fill-opacity=".36" stroke="#da8b36" stroke-width="1.6" stroke-dasharray="4 2"/>
+    <path d="M113 83v16M105 91h16" stroke="#da8b36" stroke-width="1"/>
+    <text x="113" y="154" text-anchor="middle" class="ur-diagram-alert">Obstruction</text>
+    </svg>
+      <span>Contact triggered stop</span>
+    </div></div>
+        <figcaption>Images captured at the controller's completion or intervention event; the drawings are explanatory plan views, rather than simulated contact measurements.</figcaption>
+      </figure>
+      <p>When aligned, the peg reached the 15 mm target depth. In the other two cases, the measured mount torque crossed the 0.5 N·m intervention threshold and the robot commanded a retreat rather than continuing to push.</p>
+      <figure class="ur-figure"><figcaption><strong>Peak measured mount torque</strong><span>Comparison against the intervention threshold, shown by the dashed line.</span></figcaption>
+        <div class="ur-bars ur-torque-bars"><div><span>Aligned</span><div class="ur-bar-track"><i style="width:9.167%"></i></div><b>0.055 N·m</b></div><div><span>Offset</span><div class="ur-bar-track"><i class="ur-amber" style="width:85.833%"></i></div><b>0.515 N·m</b></div><div><span>Blocked</span><div class="ur-bar-track"><i class="ur-amber" style="width:83.667%"></i></div><b>0.502 N·m</b></div></div>
+        <div class="ur-axis"><span>0</span><span>0.6 N·m</span></div>
+      </figure>
+      <details class="ur-original-traces"><summary>Original depth, force and torque traces</summary><figure class="ur-figure"><img class="ur-assembly-image" src="../assets/ur5e-assembly_baseline.png" loading="lazy" alt="Recorded insertion depth, axial force and mount torque versus simulation time"><figcaption>Recorded insertion experiment from my technical report.</figcaption></figure></details>
+      <p>This is a first insertion baseline: reaching the target depth is not the same as confirming full seating, and the failed runs had not completed their retreat when recording ended. The intervention threshold is not a guaranteed force or torque limit.</p>
+    </section>
+    <section class="case-section"><h2>Beyond the robot arm</h2>
+      <p>Version 1.0 brought together perception, kinematics and feedback control. I deliberately left more advanced contact-aware alignment and general motion planning open rather than treating this first baseline as a finished assembly system.</p>
+      <p>In a separate project with Adam Vaughan, I explored the broader challenges of sensing, planning and control in a truck with a passive trailer. Instead of positioning a gripper in space, we now had to think about how steering and driving the tractor affect the position of a trailer that cannot control itself.</p>
+      <p><a class="text-link" href="truck-trailer.html">Our autonomous truck and trailer project ↗</a></p>
+    </section>
+    <section class="case-section case-resources"><h2>Report and code</h2>
+      <p><a class="text-link" href="https://github.com/gabebere/UR5e-autonomous-robot-automation/blob/main/docs/UR5e_Technical_Report.pdf">Technical report (PDF) ↗</a></p>
+      <p><a class="text-link" href="https://github.com/gabebere/UR5e-autonomous-robot-automation">Source code and reproduction instructions ↗</a></p>
+      <p><a class="text-link" href="https://github.com/gabebere/UR5e-autonomous-robot-automation/tree/main/benchmarks/recorded">Recorded benchmark results ↗</a></p>
+    </section>
+    </div></article></main><footer class="footer"><span>Gabriel Berezovsky</span><div class="footer-right"><a class="text-link" href="https://github.com/gabebere">GitHub ↗</a><button class="theme" type="button" data-theme-button>Appearance: system</button></div></footer></div></body></html>
