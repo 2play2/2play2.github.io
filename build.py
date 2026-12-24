@@ -6,12 +6,14 @@ projects=[
 ("robotics","Reliable robotic manipulation","Robotics · Independent project","Independent project","I built a simulated UR5e that sorts objects into stacks by colour, verifies its placements and detects failed insertion attempts.","The Python implementation uses Cartesian feedback, kinematics, task logic and MuJoCo physics. The recorded sorting and insertion scenarios are documented in the public repository.",None,"https://github.com/gabebere/UR5e-autonomous-robot-automation"),
 ("thermal-pinn","An adaptive digital twin for rocket-wall temperatures","Thermal engineering · Technion","Applied Machine Learning for Science and Engineering","We built a physics-informed neural network that estimates the temperature throughout a rocket-engine wall using just four simulated temperature sensors.","",None,"https://github.com/gabebere/adaptive-thermal-pinn-final-project"),
 ("electronics-cooling","Cooling a PCB in direct sunlight","Thermal engineering · Technion","Thermal Cooling and Management of Electronic Components","We designed and simulated two cooling configurations for a communications PCB, reducing the temperature of its limiting component by 37°C in the sealed design.","",None,"https://github.com/gabebere/pcb-thermal-design"),
-("gimbal","Mechanical design of a gimbal","Mechanical design · Technion","Mechanical Design for Manufacturing","A SolidWorks gimbal assembly developed as a mechanical design and manufacturing project.","The design archive contains assembly models, component drawings and bills of materials. Images and final design details are pending review.",None,None),
+("gimbal","Designing a professional smartphone gimbal","Mechanical design · Technion","Mechanical Design for Manufacturing · Technion","We designed a two-handed, three-axis smartphone gimbal in SolidWorks, from the adjustable phone grip to the motor arms, enclosure and manufacturing documentation.","",None,None),
 ("truck-trailer","Autonomous truck and trailer docking","Robotics · Independent project","Independent project with Adam Vaughan","We built a simulated truck that plans its route, controls its own steering and pedals, and corrects its alignment to reverse into a loading bay.","",None,"https://github.com/gabebere/autonomous-truck-trailer"),
-("p300","P300 brain-computer interface","Signal processing · Technion","Signal Processing","Python analysis of a P300 brain-computer interface dataset.","The course project includes source code, results and a LaTeX report. The complete method and findings will be documented after reviewing the report.",None,None),
+("p300","Understanding a P300 brain-computer interface","Signal processing · Technion","Signal Processing · Technion","We analysed real EEG recordings to understand how a person’s attention to a letter appears in brain signals, comparing averaging, spectral analysis and dimensionality reduction.","",None,None),
 ]
 # Curated project-specific capabilities. Avoid duplicating generic tools across entries.
 project_skills={
+    "p300": ["Python", "SciPy", "Digital filtering", "EEG signal processing", "Spectral analysis", "PCA"],
+    "gimbal": ["SolidWorks", "Design for manufacturing", "GD&T", "Assembly design", "Bills of materials"],
     "neuristors": ["Python", "NumPy", "SciPy", "Matplotlib", "Numerical optimisation"],
     "robotics": ["MuJoCo", "Robot kinematics", "Feedback control", "Computer vision", "State machines"],
     "truck-trailer": ["Hybrid A*", "Nonlinear MPC", "LQR", "CasADi", "System identification", "OpenCV"],
@@ -19,13 +21,13 @@ project_skills={
     "electronics-cooling": ["ANSYS Icepak", "SolidWorks", "CFD", "Thermal resistance networks", "Fan sizing"],
 }
 def shell(title,current,body,prefix=""):
-    nav=''.join(f'<a href="{prefix}{url}"'+(' aria-current="page"' if current==label else '')+f'>{label}</a>' for label,url in [('Home','index.html'),('Work','work.html'),('CV','cv.html')])
+    nav=''.join(f'<a href="{prefix}{url}"'+(' aria-current="page"' if current==label else '')+f'>{label}</a>' for label,url in [('Home','index.html'),('Work','work.html'),('CV &amp; Socials','cv.html')])
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Gabriel Berezovsky — mechanical engineering, robotics and computational modelling."><title>{escape(title)} — Gabriel Berezovsky</title><script src="{prefix}theme.js"></script><link rel="stylesheet" href="{prefix}styles.css"></head><body><div class="site"><header class="header"><a class="brand" href="{prefix}index.html" aria-label="Home">Gabriel Berezovsky</a><nav class="nav" aria-label="Main navigation">{nav}</nav></header><main>{body}</main><footer class="footer"><span>Gabriel Berezovsky</span><div class="footer-right"><a class="text-link" href="https://github.com/gabebere">GitHub ↗</a><button class="theme" type="button" data-theme-button>Appearance: system</button></div></footer></div></body></html>'''
 def art(p,prefix="",detail=False):
     if not p[6]:return ""
     cls="robot" if p[0]=="robotics" else "contain"
     if detail: cls+=" original"
-    alt="UR5e on a circular table with four completed colour-sorted stacks" if p[0]=="robotics" else "Thermal model validation plots"
+    alt={"robotics":"UR5e on a circular table with four completed colour-sorted stacks","gimbal":"SolidWorks render of the complete two-handed smartphone gimbal"}.get(p[0],"Thermal model validation plots")
     return f'<div class="art {cls}"><img src="{prefix}assets/{p[6]}" alt="{alt}" loading="lazy"></div>'
 def card(p):
     return f'<a class="project-card{"" if p[6] else " plain"}" href="projects/{p[0]}.html">{art(p)}<div class="project-info"><h3>{p[1]}</h3><span class="arrow" aria-hidden="true">↗</span></div><p class="meta">{p[2]}</p></a>'
@@ -44,8 +46,14 @@ for name,ids in groups:
         work+=f'<article class="work-item"><div class="work-copy"><p class="meta">{p[3]}</p><h3><a class="text-link" href="projects/{p[0]}.html">{p[1]}<span class="project-arrow" aria-hidden="true">&nbsp;↗</span></a></h3><p>{p[4]}</p>{skills_line}</div>{linked_image}</article>'
     work+='</section>'
 (P/'work.html').write_text(shell("Work","Work",work+'</div>'))
-cv='<h1 class="visually-hidden">CV</h1><div class="body-copy cv-page"><div class="cv-row"><h2>Education</h2><p>BSc Mechanical Engineering<br>Technion — Israel Institute of Technology</p></div><div class="cv-row"><h2>Research</h2><p>Prof. Yoav Kalcheim’s Lab<br>Electrothermal modelling of VO₂ neuristors</p></div><div class="cv-row"><h2>Teaching</h2><p>Teaching assistant<br>Topics on Adversarial Attacks and Deep Learning Models</p></div><div class="cv-row"><h2>Engineering</h2><p>Mechanical design, thermal modelling, robotics and computational simulation.</p></div><p class="meta">CV PDF to be added after review.</p></div>'
-(P/'cv.html').write_text(shell("CV","CV",cv))
+cv='''<h1 class="visually-hidden">CV &amp; Socials</h1><div class="body-copy cv-page">
+<section class="cv-download" aria-labelledby="cv-heading"><h2 class="intro-role" id="cv-heading">Curriculum vitae</h2><div class="cv-actions"><a class="cv-primary" href="assets/GabrielBerezovsky_CV.pdf" download>Download CV (PDF) ↓</a><a class="text-link" href="assets/GabrielBerezovsky_CV.pdf" target="_blank" rel="noopener">Open PDF ↗</a></div></section>
+<section class="cv-socials" aria-labelledby="socials-heading"><h2 class="intro-role" id="socials-heading">Get in touch</h2>
+<div class="cv-row"><h3>LinkedIn</h3><p><a class="text-link" href="https://www.linkedin.com/in/gabriel-berezovsky/" target="_blank" rel="noopener">Gabriel Berezovsky ↗</a></p></div>
+<div class="cv-row"><h3>Email</h3><p><a class="text-link" href="mailto:berezovskygabriel@gmail.com">berezovskygabriel@gmail.com</a></p></div>
+<div class="cv-row"><h3>Phone</h3><p><a class="text-link" href="tel:+972586664125">+972 58-666-4125</a></p></div>
+</section></div>'''
+(P/'cv.html').write_text(shell("CV & Socials","CV &amp; Socials",cv))
 def thermal_bars(rows, maximum, unit, highlight=()):
     out='<div class="thermal-bars">'
     for label,value in rows:
@@ -538,7 +546,110 @@ def truck_case(p):
     </div></article>'''
 
 
+def gimbal_case(p):
+    return f'''<article class="detail gimbal-case">
+    <a href="../work.html" class="text-link back">← All work</a>
+    <h1>{p[1]}</h1>
+    <div class="case-narrative">
+    <p class="case-credit">Mechanical Design for Manufacturing · Technion · 2025</p>
+    <section class="case-section"><h2>The problem</h2>
+    <p>We wanted to design a professional smartphone gimbal for cinematic video in both portrait and landscape orientations. The challenge was fitting three motorised axes, an adjustable phone clamp, internal wiring and a battery into a two-handed device that could be assembled and serviced.</p>
+    <figure class="ur-figure gimbal-views"><div><img src="../assets/gimbal-final-front.png" alt="Final SolidWorks assembly viewed from the front, with three-axis head and two handles" loading="eager"><span>Front view</span></div><div><img src="../assets/gimbal-final-side.png" alt="Side view of the assembled gimbal showing the motor arm offsets" loading="lazy"><span>Side view</span></div><figcaption>Original SolidWorks renders of the finished mechanical design.</figcaption></figure>
+    </section>
+    <section class="case-section"><h2>Defining the requirements</h2>
+    <p>Before designing the assembly, we set measurable targets for phone compatibility, payload, rotational freedom and portability. These were design requirements, not verified prototype measurements.</p>
+    <dl class="gimbal-specs"><div><dt>Payload target</dt><dd>400 g</dd></div><div><dt>Phone width</dt><dd>55–100 mm</dd></div><div><dt>Phone thickness</dt><dd>6–15 mm</dd></div><div><dt>Device weight target</dt><dd>≤ 1.2 kg</dd></div><div><dt>Maximum length</dt><dd>400 mm</dd></div><div><dt>Axis travel targets</dt><dd>Yaw ±360° · Roll ±90° · Pitch ±120°</dd></div></dl>
+    </section>
+    <section class="case-section"><h2>Designing the mechanical assembly</h2>
+    <p>The adjustable grip uses a threaded screw, a bearing, a stopper and guide rails to move the two jaws while keeping the phone supported. The grip attaches to the first motor, and two aluminium arms connect the remaining motors to the base.</p>
+    <figure class="ur-figure gimbal-views"><div><img src="../assets/gimbal-phone-grip.png" alt="Adjustable phone grip with threaded screw and parallel guide rails" loading="lazy"><span>Adjustable phone clamp</span></div><div><img src="../assets/gimbal-motor-assembly.png" alt="Three motor gimbal assembly before installation of protective shrouds" loading="lazy"><span>Motor and arm assembly</span></div><figcaption>Original CAD views from the assembly instructions.</figcaption></figure>
+    <p>We provided openings in the motor arms for routing cables and designed protective shrouds to cover the connections. The mounting plate joins the lower motor to the two-handled enclosure, which houses the battery, battery retainers, joystick and button board.</p>
+    <figure class="ur-figure gimbal-views"><div><img src="../assets/gimbal-shrouds.png" alt="Motor arms fitted with protective shrouds" loading="lazy"><span>Protective shrouds</span></div><div><img src="../assets/gimbal-electronics.png" alt="Gimbal body open, showing battery compartment, joystick and button board" loading="lazy"><span>Internal component layout</span></div></figure>
+    </section>
+    <section class="case-section"><h2>Design for manufacturing</h2>
+    <p>The mechanical design was documented with dimensioned SolidWorks drawings for individual components and a bill of materials. The main arms specify 6061 aluminium, ISO 2768-M general tolerances, datum references, geometric tolerances and countersunk mounting holes. These details communicate how the parts should be made and inspected, rather than leaving the manufacturing process to interpretation of the 3D model.</p>
+    <figure class="ur-figure gimbal-drawing"><a href="../assets/gimbal-primary-arm-drawing.pdf" target="_blank" rel="noopener"><img src="../assets/gimbal-primary-arm-drawing.png" alt="Primary arm engineering drawing with dimensions, hole callouts, datums and geometric tolerances" loading="lazy"></a><figcaption>Primary arm manufacturing drawing. Open the original PDF for full-size detail.</figcaption></figure>
+    <p>The global bill of materials specifies three motors and standard fasteners, including 63 M3 flathead screws and four M2 screws. We also documented a step-by-step assembly sequence, starting with the grip, joining the motors and arms, then mounting the gimbal to the body and closing the enclosure.</p>
+    </section>
+    <section class="case-section"><h2>Where the project ended</h2>
+    <p>The final deliverables were the complete SolidWorks assembly and component models, manufacturing drawings, bills of materials, a specification sheet and an illustrated assembly manual. The mechanical design was the scope of the course project. Electronics, firmware, closed-loop stabilisation and physical performance validation were outside the documented scope; specifications such as IP67, drop resistance and battery runtime remain targets rather than measured outcomes.</p>
+    </section>
+    <section class="case-section case-resources"><h2>Design documentation</h2>
+    <p><a class="text-link" href="../assets/gimbal-assembly-manual.pdf">Assembly manual (PDF) ↗</a></p>
+    <p><a class="text-link" href="../assets/gimbal-specification.pdf">Project specification (PDF) ↗</a></p>
+    <p><a class="text-link" href="../assets/gimbal-bill-of-materials.pdf">Global bill of materials (PDF) ↗</a></p>
+    <p><a class="text-link" href="../assets/gimbal-primary-arm-drawing.pdf">Primary arm drawing (PDF) ↗</a></p>
+    <p><a class="text-link" href="../assets/gimbal-secondary-arm-drawing.pdf">Secondary arm drawing (PDF) ↗</a></p>
+    </section>
+    </div></article>'''
+
+
+def p300_case(p):
+    from json import loads
+    data=loads((P/'assets'/'p300-aggregate.json').read_text())
+    cells=''.join(f'<button type="button" class="p300-cell" data-cell="{i}" aria-pressed="{"true" if i==6 else "false"}">{ch}</button>' for i,ch in enumerate('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'))
+    channelopts=''.join(f'<option value="{i}" {"selected" if c=="PO8" else ""}>{c}</option>' for i,c in enumerate(data['channels']))
+    bars=''.join(f'<div class="p300-bar-row"><span>{r["channel"]}</span><div class="p300-bar-track"><i style="width:{float(r["target_minus_non_target_uv"])*100:.2f}%"></i></div><strong>{float(r["target_minus_non_target_uv"]):.3f}</strong></div>' for r in data['metrics'])
+    variance=data['pca']['individual_explained_variance']
+    components=''.join(f'<div class="p300-bar-row"><span>PC{i+1}</span><div class="p300-bar-track"><i class="{"p300-retained" if i<2 else "p300-discarded"}" style="width:{v*100:.2f}%"></i></div><strong>{v*100:.1f}%</strong></div>' for i,v in enumerate(variance))
+    comparisons=''.join(f'<div class="p300-pca-row"><span>{c}</span><div class="p300-twin-bars"><div><i style="width:{data["pca"]["q2_original_window_differences_uv"][c]*100:.2f}%"></i><b>{data["pca"]["q2_original_window_differences_uv"][c]:.3f}</b></div><div><i style="width:{data["pca"]["q2_reconstructed_window_differences_uv"][c]*100:.2f}%"></i><b>{data["pca"]["q2_reconstructed_window_differences_uv"][c]:.3f}</b></div></div></div>' for c in data['channels'])
+    return f'''<article class="detail p300-case">
+    <a href="../work.html" class="text-link back">← All work</a><h1>{p[1]}</h1>
+    <div class="case-narrative">
+    <p class="case-credit">Signal Processing final project with Daniel Engelberg · Technion · 2026</p>
+    <section class="case-section"><h2>Can we detect which letter someone is paying attention to?</h2>
+    <p>A brain-computer interface (BCI) uses signals from the brain to interact with a machine. In a P300 speller, a person concentrates on a character while rows and columns on a screen are highlighted. A highlight containing the desired character is more meaningful to the person and can evoke a small, delayed positive electrical response in the EEG, known as the P300.</p>
+    <p>This project asks whether signal processing can reveal that response in a recorded experiment. We analysed real EEG data from one participant, comparing five ways to distinguish target from non-target flashes.</p>
+    <figure class="p300-panel" data-speller>
+    <figcaption><strong>Try the speller principle</strong><span>Select the letter you want to focus on, then choose a row or column to highlight. This is an explanatory model, not a live EEG recording.</span></figcaption>
+    <div class="p300-speller-layout"><div class="p300-letter-grid" aria-label="Choose an attended character">{cells}</div>
+    <div class="p300-speller-controls"><label for="p300-group">Highlighted group</label><select id="p300-group"><optgroup label="Rows">{''.join(f'<option value="r{i}" {"selected" if i==1 else ""}>Row {i+1}</option>' for i in range(6))}</optgroup><optgroup label="Columns">{''.join(f'<option value="c{i}">Column {i+1}</option>' for i in range(6))}</optgroup></select>
+    <p class="p300-speller-result" aria-live="polite"><strong data-speller-status>Target</strong><span data-speller-description>The highlighted row contains G, your attended character.</span></p>
+    <div class="p300-legend"><span><i class="p300-attention-key"></i>Attended character</span><span><i class="p300-highlight-key"></i>Highlighted group</span></div></div></div>
+    <p class="p300-small">Each complete sequence contains 12 groups: six rows and six columns. Exactly two contain the target character. The actual experiment repeated all 12 groups ten times per character.</p>
+    </figure></section>
+    <section class="case-section"><h2>From continuous EEG to comparable responses</h2>
+    <p>The dataset contains eight electrodes recording small voltage fluctuations from the scalp. We used Subject 01 of the P300 sampling dataset, a recording of 35 character trials lasting approximately 23.9 minutes.</p>
+    <dl class="p300-stats"><div><dt>EEG channels</dt><dd>8</dd></div><div><dt>Sampling rate</dt><dd>250 Hz</dd></div><div><dt>Flash events</dt><dd>4,200</dd></div><div><dt>Target / non-target</dt><dd>700 / 3,500</dd></div></dl>
+    <div class="p300-pipeline" aria-label="EEG processing pipeline"><div><strong>Continuous EEG</strong><span>Remove the mean of each channel</span></div><span aria-hidden="true">→</span><div><strong>Band-pass</strong><span>0.1–20 Hz, Butterworth, zero phase</span></div><span aria-hidden="true">→</span><div><strong>Segment</strong><span>Align one second of signal to each flash</span></div><span aria-hidden="true">→</span><div><strong>Baseline</strong><span>Subtract the pre-flash mean</span></div></div>
+    <figure class="p300-panel"><figcaption><strong>How an epoch is defined</strong><span>Each flash becomes one aligned one-second window with 250 samples.</span></figcaption><div class="p300-timeline"><div class="p300-before">Before flash<br>50 samples</div><div class="p300-after"><span>After flash · 200 samples</span><div class="p300-window">P300 comparison<br>300–600 ms</div></div><div class="p300-flash-marker">Flash</div></div><div class="p300-time-labels"><span>−200 ms</span><span>0</span><span>800 ms</span></div><p class="p300-small">We filtered the continuous signal before cutting it into epochs, using forward–backward filtering to preserve response timing. All 4,200 epochs were retained; no artifact-based rejection was applied.</p></figure>
+    </section>
+    <section class="case-section"><h2>Finding the response through averaging</h2>
+    <p>One EEG response is difficult to interpret because unrelated brain activity and measurement noise are much larger than the signal we want. If we align repeated flashes at time zero and average them, consistently timed responses remain while some unrelated fluctuations cancel out.</p>
+    <figure class="p300-panel" data-erp><figcaption><strong>Explore the actual averaged EEG</strong><span>Choose an electrode and the number of epochs from each class. Partial averages use the first N epochs in recording order, not simulated signals.</span></figcaption>
+    <div class="p300-controls"><label>Electrode<select data-erp-channel>{channelopts}</select></label><label>Epochs per class<select data-erp-count><option value="20">20 each</option><option value="100">100 each</option><option value="400">400 each</option><option value="all" selected>All epochs</option></select></label><label>View<select data-erp-mode><option value="classes">Class averages</option><option value="difference">Target − non-target</option></select></label></div>
+    <div class="p300-legend" data-erp-legend><span><i class="p300-target-key"></i>Target</span><span><i class="p300-other-key"></i>Non-target</span></div>
+    <svg class="p300-chart" data-erp-chart viewBox="0 0 680 320" role="img" aria-label="Measured EEG average versus time"></svg>
+    <p class="p300-chart-note" data-erp-note aria-live="polite">700 target and 3,500 non-target epochs, PO8.</p><noscript><p>Enable JavaScript to explore the measured traces. The full report contains the original plots.</p></noscript>
+    </figure>
+    <p>The shaded interval is the predefined 300–600 ms comparison window. Responses to nearby flashes overlap: the median interval between distinct flash onsets was about 252 ms. That is why the curves oscillate rather than showing one perfectly isolated peak.</p>
+    <figure class="p300-panel"><figcaption><strong>Where is the target response strongest?</strong><span>Average target-minus-non-target voltage in the 300–600 ms window, in µV. Each bar uses all epochs.</span></figcaption><div class="p300-bars">{bars}</div><div class="p300-bar-axis"><span>0 µV</span><span>1 µV</span></div></figure>
+    <p>PO8 (0.857 µV) and Oz (0.832 µV) had the largest delayed mean differences. Pz showed a positive difference too, but it was not the strongest electrode for this participant. Time-domain averaging was the clearest way to show the response.</p></section>
+    <section class="case-section"><h2>Looking at frequency instead of time</h2>
+    <p>Power spectral density (PSD) describes how signal power is distributed over frequency. We used Welch's method: split each epoch into overlapping Hann-windowed segments, compute their spectra and average them. Shorter segments improve averaging but give coarser frequency resolution; longer segments give more detail with fewer segments.</p>
+    <figure class="p300-panel" data-psd><figcaption><strong>Explore Welch PSD resolution</strong><span>These are the measured class-average spectra for the chosen electrode. Change segment length to see the trade-off.</span></figcaption><div class="p300-controls"><label>Electrode<select data-psd-channel>{channelopts}</select></label><label>Segment length<select data-psd-length><option value="62">62 samples</option><option value="125" selected>125 samples</option><option value="250">250 samples</option></select></label></div><div class="p300-legend"><span><i class="p300-target-key"></i>Target</span><span><i class="p300-other-key"></i>Non-target</span></div><svg class="p300-chart" data-psd-chart viewBox="0 0 680 320" role="img" aria-label="Measured power spectral density"></svg><p class="p300-chart-note" data-psd-note aria-live="polite">125 samples: 2 Hz frequency spacing; 2 segments per epoch.</p></figure>
+    <p>Posterior channels PO7, PO8 and Oz showed greater target power around 2–8 Hz, supporting the time-domain finding. However, the spectra overlapped at many frequencies, so PSD was less direct than the averaged ERP.</p></section>
+    <section class="case-section"><h2>Do different electrodes move together?</h2><p>We also tried cross-correlation (similarity as one signal is shifted in time) and coherence (similarity at individual frequencies). Both found some differences, but they were smaller or less consistent than the time-aligned class averages.</p>
+    <div class="p300-pair-compare"><div><h3>PO7–PO8 cross-correlation</h3><p class="p300-small">Mean maximum correlation over ±80 ms lags (0–600 ms window)</p><div class="p300-bar-row"><span>Target</span><div class="p300-bar-track"><i style="width:71.045%"></i></div><strong>0.710</strong></div><div class="p300-bar-row"><span>Non-target</span><div class="p300-bar-track"><i class="p300-muted-bar" style="width:67.353%"></i></div><strong>0.674</strong></div></div><div><h3>Coherence</h3><p>Differences depended on the electrode pair and frequency. The largest target/non-target difference was −0.130 at 6.67 Hz for Pz–Oz; pre/post-flash differences were smaller (maximum absolute difference 0.028).</p></div></div>
+    <p>Neither method clearly identified whether a current flash was present or absent, partly because the pre-flash interval often contains a response to an earlier flash.</p></section>
+    <section class="case-section"><h2>Can we keep less data without losing the response?</h2>
+    <p>Principal component analysis (PCA) finds new directions that capture the largest shared variations across the eight EEG channels. We retained enough components to preserve at least 90% of the total variance, reconstructed the continuous EEG and repeated the averaging and PSD analyses.</p>
+    <figure class="p300-panel"><figcaption><strong>Two components retain 92.5% of the variance</strong><span>Share of total variance explained by each principal component. The first two were retained.</span></figcaption><div class="p300-bars">{components}</div><div class="p300-bar-axis"><span>0%</span><span>100%</span></div><p class="p300-small">Eight original channels → two retained components → reconstruction into eight channels.</p></figure>
+    <figure class="p300-panel"><figcaption><strong>Compression does not necessarily preserve the useful signal</strong><span>Mean target-minus-non-target amplitude in the same 300–600 ms window (µV).</span></figcaption><div class="p300-legend"><span><i class="p300-target-key"></i>Original</span><span><i class="p300-other-key"></i>PCA reconstructed</span></div><div class="p300-pca-bars">{comparisons}</div><div class="p300-bar-axis"><span>0 µV</span><span>1 µV</span></div></figure>
+    <p>After reconstruction, the strongest original differences dropped: PO8 from 0.857 to 0.472 µV, and Oz from 0.832 to 0.486 µV. PCA kept most total variance, but the information that best distinguished target status was not necessarily the highest-variance information.</p></section>
+    <section class="case-section"><h2>What we learned</h2><p>For this participant, time-domain averaging was the most suitable method for understanding target-related differences. PSD supported the finding, while cross-correlation and coherence produced weaker or inconsistent evidence. PCA offered dimensionality reduction but reduced the strongest spatial differences.</p><p>This was an offline, single-participant analysis, not a trained speller or a validated classifier. We did not measure letter-decoding accuracy, generalisation to other participants, or real-time performance. The zero-phase filtering requires future samples. A practical BCI would need causal processing and an independently evaluated decoding algorithm.</p></section>
+    <section class="case-section case-resources"><h2>Report and analysis data</h2><p><a class="text-link" href="../assets/p300-report.pdf">Final technical report (PDF) ↗</a></p><p><a class="text-link" href="../assets/p300-aggregate.json">Aggregate data used in the interactive charts (JSON) ↗</a></p><p><a class="text-link" href="https://www.kaggle.com/datasets/rramele/p300samplingdataset">Original P300 sampling dataset ↗</a></p><p class="p300-small">Data: P300-Dataset (RRID:SCR_015977), a publicly downloadable anonymous neuroscience dataset listed under CC0 (public domain) in the <a class="text-link" href="https://scicrunch.org/ASWG/data/record/nlx_144509-1/RRID%3ASCR_015977/resolver?i=rrid%3Ascr_015977&amp;q=%2A">SciCrunch Registry</a>. Website charts contain aggregate class averages, not individual raw epochs.</p></section>
+    </div>
+    <script type="application/json" id="p300-data">{(P/'assets'/'p300-aggregate.json').read_text()}</script><script src="../assets/p300-interactive.js" defer></script></article>'''
+
+
 for p in projects:
+    if p[0]=="p300":
+        (P/'projects'/'p300.html').write_text(shell(p[1],"Work",p300_case(p),"../"))
+        continue
+    if p[0]=="gimbal":
+        (P/'projects'/'gimbal.html').write_text(shell(p[1],"Work",gimbal_case(p),"../"))
+        continue
     if p[0]=="truck-trailer":
         (P/'projects'/f'{p[0]}.html').write_text(shell(p[1],"Work",truck_case(p),"../"))
         continue

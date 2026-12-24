@@ -1,0 +1,21 @@
+# Public portfolio only. Local project archives / imported Library files stay private.
+*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/build.py
+!/index.html
+!/work.html
+!/cv.html
+!/styles.css
+!/theme.js
+!/projects/
+!/projects/*.html
+!/assets/
+!/assets/*.png
+!/assets/*.jpg
+!/assets/*.webp
+!/assets/*.pdf
+!/assets/*.mp4
+!/assets/*.json
+!/assets/*.js
